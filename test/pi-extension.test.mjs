@@ -72,6 +72,23 @@ test("a turn that edits a file is recorded under refs/atlas, labelled with the t
   assert.equal(git(dir, "status", "--porcelain", "--", "a.js"), "M a.js"); // the real index is untouched
 });
 
+test("OMP keeps the first snapshot across queued prompts and starts fresh on the next run", async () => {
+  const { default: omp } = await import("../extensions/omp.ts");
+  const cwd = repo(true);
+  const ctx = { cwd, sessionManager: { getSessionId: () => "s1" } };
+  const handlers = {};
+  omp({ on: (name, handler) => { handlers[name] = handler; } });
+  const start = (prompt) => handlers.before_agent_start({ reason: "prompt", prompt }, ctx);
+  await start("first");
+  fs.writeFileSync(path.join(cwd, "a.js"), "changed\n");
+  await start("queued");
+  await handlers.agent_end({}, ctx);
+  await start("second");
+  fs.writeFileSync(path.join(cwd, "a.js"), "changed again\n");
+  await handlers.agent_end({}, ctx);
+  assert.deepEqual(turns(cwd).map(t => [t.agent, t.prompt]), [["OMP", "first"], ["OMP", "second"]]);
+});
+
 test("a turn that changes nothing is skipped", async () => {
   const dir = repo(true);
   await fakePi(dir).turn("what does a.js do?", "what does a.js do?");

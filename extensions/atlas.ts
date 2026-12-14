@@ -15,7 +15,7 @@ const NODE = process.env.ATLAS_NODE || (/^(node|bun)(\.exe)?$/i.test(path.basena
 
 // Cheap check before starting a process: is there an atlas in this folder or one above it?
 // The hook makes the exact check (the git top level) itself.
-function hasAtlas(cwd: string): boolean {
+export function hasAtlas(cwd: string): boolean {
   for (let d = path.resolve(cwd); ; d = path.dirname(d)) {
     if (fs.existsSync(path.join(d, ".atlas", "model.json"))) return true;
     if (path.dirname(d) === d) return false;
@@ -23,7 +23,7 @@ function hasAtlas(cwd: string): boolean {
 }
 
 // The hook prints nothing and always exits 0. Never let it get in the way of the agent.
-function run(ev: "start" | "stop", payload: Record<string, unknown>): Promise<void> {
+export function run(ev: "start" | "stop", payload: Record<string, unknown>): Promise<void> {
   return new Promise((done) => {
     let p;
     try { p = spawn(NODE, [HOOK, ev], { cwd: String(payload.cwd), stdio: ["pipe", "ignore", "ignore"] }); } catch { return done(); }
