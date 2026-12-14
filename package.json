@@ -11,6 +11,10 @@
   "scripts": {
     "test": "node --test test/*.test.mjs && bash test/smoke.sh"
   },
+  "omp": {
+    "extensions": ["./extensions/omp.ts"],
+    "skills": ["./skills"]
+  },
   "pi": {
     "extensions": ["./extensions/atlas.ts"],
     "skills": ["./skills"]

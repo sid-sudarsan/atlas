@@ -97,6 +97,10 @@ publishing, so you get the path to `.atlas/atlas.html`; "Ask Claude" in the page
 can paste into Pi. The extension runs the hook with Pi's own Node; set `ATLAS_NODE` to use another one. Don't also
 link `skills/atlas` into `~/.agents/skills`, or the skill loads twice.
 
+**In OMP.** Run `omp plugin link "$PWD"` from the Atlas checkout. Start a new session in the target
+repository and ask OMP to map the codebase with the Atlas skill. Open `.atlas/atlas.html` locally.
+After the first build, the timeline shows edits from each OMP run, including queued prompts in that run.
+
 **In OpenCode.** Link the skill and the plugin into OpenCode's config folder:
 
 ```
